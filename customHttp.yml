@@ -1,5 +1,5 @@
 # Cabeceras para Amplify Hosting (mismas de seguridad que pagina 2 + caché).
-# Sin Content-Security-Policy a propósito: el sitio cargará etiquetas de Google
+# La CSP completa va en modo Report-Only (ver abajo): el sitio cargará etiquetas de Google
 # y una CSP mal ajustada las bloquea sin mostrar ningún error.
 customHeaders:
   - pattern: '**'
@@ -13,7 +13,22 @@ customHeaders:
       - key: 'Referrer-Policy'
         value: 'strict-origin-when-cross-origin'
       - key: 'X-XSS-Protection'
-        value: '1; mode=block'
+        value: '0'
+      - key: 'Permissions-Policy'
+        value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()'
+      - key: 'Cross-Origin-Opener-Policy'
+        value: 'same-origin-allow-popups'
+      # CSP en dos partes, para no romper las etiquetas de Google (bloquearlas no muestra error):
+      # - Content-Security-Policy: solo reglas que no tocan a Google (plugins, <base>, iframes
+      #   que nos incrusten, formularios y HTTPS). Se aplican.
+      # - Content-Security-Policy-Report-Only: la lista completa de dominios permitidos. NO bloquea:
+      #   solo avisa en la consola del navegador (F12). Cuando no avise nada con las campañas
+      #   activas, se puede pasar a Content-Security-Policy.
+      # Si se agregan etiquetas de Google, copiar los dominios de la CSP de speed-internet.
+      - key: 'Content-Security-Policy'
+        value: "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+      - key: 'Content-Security-Policy-Report-Only'
+        value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
   # Imágenes: no cambian de nombre, caché de 1 año.
   - pattern: 'images/**'
     headers:
